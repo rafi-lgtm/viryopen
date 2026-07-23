@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenSkiff Viry - Gestion Flotte</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+
+  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-10 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-sail-boat text-cyan-400 text-3xl"></i>
+        <div>
+          <h1 class="text-xl font-bold tracking-wide">OpenSkiff Viry - Gestion Flotte</h1>
+          <p class="text-xs text-slate-400">Modifier l'état et les notes directement dans le tableau</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openModal('problemModal')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation"></i> Signaler un Problème
+        </button>
+        <button onclick="openModal('addModal')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Ajouter Matériel
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <div class="flex flex-col sm:flex-row justify-between gap-4">
+      <div class="flex flex-wrap border-b border-slate-700 gap-2">
+        <button onclick="switchTab('coques')" id="tab-coques" class="tab-btn px-4 py-2 border-b-2 border-cyan-400 font-medium text-cyan-400">Coques</button>
+        <button onclick="switchTab('derives')" id="tab-derives" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-slate-400">Dérives</button>
+        <button onclick="switchTab('safrans')" id="tab-safrans" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-slate-400">Safrans</button>
+        <button onclick="switchTab('baumes')" id="tab-baumes" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-slate-400">Baumes</button>
+        <button onclick="switchTab('incidents')" id="tab-incidents" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-rose-400 flex items-center gap-1">
+          <i class="fa-solid fa-circle-exclamation"></i> Problèmes
+        </button>
+      </div>
+      <input type="text" id="searchInput" oninput="render()" placeholder="Rechercher..." class="bg-slate-800 text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:border-cyan-400">
+    </div>
+
+    <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-x-auto shadow-md">
+      <table class="w-full text-left text-sm text-slate-300">
+        <thead class="bg-slate-950/50 uppercase text-xs text-slate-400 border-b border-slate-700" id="tableHeader"></thead>
+        <tbody id="tableBody" class="divide-y divide-slate-700/50"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div id="problemModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-md space-y-4">
+      <h2 class="text-lg font-bold text-rose-400 flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation"></i> Signaler une avarie
+      </h2>
+      <form onsubmit="handleProblemSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Catégorie</label>
+          <select id="probCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            <option value="coques">Coque / Bateau</option>
+            <option value="derives">Dérive</option>
+            <option value="safrans">Safran</option>
+            <option value="baumes">Baume</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">N° du matériel / bateau</label>
+          <input type="number" id="probNum" required placeholder="Ex: 3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Description du problème</label>
+          <textarea id="probDesc" required rows="3" placeholder="Trou, bout cassé..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Photo (optionnel)</label>
+          <input type="file" id="probPhoto" accept="image/*" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-slate-700 file:text-slate-200">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('problemModal')" class="px-4 py-2 text-sm bg-slate-700 rounded-lg">Annuler</button>
+          <button type="submit" class="px-4 py-2 text-sm bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold">Signaler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="addModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-md space-y-4">
+      <h2 class="text-lg font-bold text-emerald-400">Ajouter un équipement</h2>
+      <form onsubmit="handleAddSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Catégorie</label>
+          <select id="addCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            <option value="coques">Coque</option>
+            <option value="derives">Dérive</option>
+            <option value="safrans">Safran</option>
+            <option value="baumes">Baume</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Numéro</label>
+          <input type="number" id="addNum" required placeholder="Ex: 8" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Description / Observations</label>
+          <input type="text" id="addObs" placeholder="Ex: Rayures, état correct..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">État initial</label>
+          <select id="addEtat" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+            <option value="OK">OK</option>
+            <option value="A changer">À changer</option>
+            <option value="Cassé">Cassé</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('addModal')" class="px-4 py-2 text-sm bg-slate-700 rounded-lg">Annuler</button>
+          <button type="submit" class="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg font-bold">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Initialisation des données
+    const defaultData = { coques: [], derives: [], safrans: [], baumes: [], incidents: [] };
+    let store = JSON.parse(localStorage.getItem('openskiff_db_v4')) || defaultData;
+    let currentTab = 'coques';
+
+    function saveStore() {
+      localStorage.setItem('openskiff_db_v4', JSON.stringify(store));
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('border-cyan-400', 'text-cyan-400');
+        b.classList.add('border-transparent', 'text-slate-400');
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if(activeBtn) {
+        activeBtn.classList.add('border-cyan-400', 'text-cyan-400');
+        activeBtn.classList.remove('border-transparent', 'text-slate-400');
+      }
+      render();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function updateObs(index, value) {
+      if (currentTab === 'incidents') {
+        store.incidents[index].desc = value;
+      } else {
+        store[currentTab][index].obs = value;
+      }
+      saveStore();
+    }
+
+    function updateEtat(index, value) {
+      if (currentTab === 'incidents') {
+        store.incidents[index].status = value;
+      } else {
+        store[currentTab][index].etat = value;
+      }
+      saveStore();
+      render();
+    }
+
+    function deleteItem(index) {
+      if (currentTab === 'incidents') {
+        store.incidents.splice(index, 1);
+      } else {
+        store[currentTab].splice(index, 1);
+      }
+      saveStore();
+      render();
+    }
+
+    function handleProblemSubmit(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('probPhoto');
+      const file = fileInput.files[0];
+
+      const newIncident = {
+        id: Date.now(),
+        category: document.getElementById('probCategory').value,
+        num: document.getElementById('probNum').value,
+        desc: document.getElementById('probDesc').value,
+        date: new Date().toLocaleDateString('fr-FR'),
+        status: 'Cassé',
+        photo: null
+      };
+
+      const finishSubmit = () => {
+        store.incidents.push(newIncident);
+        saveStore();
+        closeModal('problemModal');
+        e.target.reset();
+        switchTab('incidents');
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          newIncident.photo = evt.target.result;
+          finishSubmit();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        finishSubmit();
+      }
+    }
+
+    function handleAddSubmit(e) {
+      e.preventDefault();
+      const cat = document.getElementById('addCategory').value;
+      const num = parseInt(document.getElementById('addNum').value);
+      const obs = document.getElementById('addObs').value;
+      const etat = document.getElementById('addEtat').value;
+
+      if (!store[cat]) store[cat] = [];
+      store[cat].push({ id: num, obs: obs, etat: etat });
+      saveStore();
+      closeModal('addModal');
+      e.target.reset();
+      switchTab(cat);
+    }
+
+    function getEtatClass(etat) {
+      if (etat === 'OK') return 'bg-emerald-950 text-emerald-400 border-emerald-600';
+      if (etat === 'A changer') return 'bg-amber-950 text-amber-400 border-amber-600';
+      if (etat === 'Cassé') return 'bg-rose-950 text-rose-400 border-rose-600';
+      return 'bg-slate-900 text-slate-300 border-slate-700';
+    }
+
+    function render() {
+      const header = document.getElementById('tableHeader');
+      const body = document.getElementById('tableBody');
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+
+      if (currentTab === 'incidents') {
+        header.innerHTML = `<tr><th class="p-4">Date</th><th class="p-4">Matériel</th><th class="p-4">N°</th><th class="p-4">Problème</th><th class="p-4">Photo</th><th class="p-4">État</th><th class="p-4">Action</th></tr>`;
+        
+        const filteredIncidents = (store.incidents || []).map((item, idx) => ({ item, idx }))
+          .filter(x => String(x.item.num).includes(q) || (x.item.desc || '').toLowerCase().includes(q));
+
+        if (filteredIncidents.length === 0) {
+          body.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">Aucun problème signalé.</td></tr>`;
+          return;
+        }
+
+        body.innerHTML = filteredIncidents.map(x => `
+          <tr class="hover:bg-slate-700/30">
+            <td class="p-4 text-xs text-slate-400">${x.item.date}</td>
+            <td class="p-4 capitalize">${x.item.category}</td>
+            <td class="p-4 font-bold text-cyan-400">#${x.item.num}</td>
+            <td class="p-4">
+              <input type="text" value="${x.item.desc || ''}" onchange="updateObs(${x.idx}, this.value)" class="bg-transparent w-full focus:bg-slate-900 p-1 rounded border border-transparent focus:border-cyan-500 outline-none">
+            </td>
+            <td class="p-4">${x.item.photo ? `<a href="${x.item.photo}" target="_blank"><img src="${x.item.photo}" class="w-10 h-10 object-cover rounded-lg"></a>` : '-'}</td>
+            <td class="p-4">
+              <select onchange="updateEtat(${x.idx}, this.value)" class="text-xs border rounded p-1.5 font-semibold outline-none cursor-pointer ${getEtatClass(x.item.status)}">
+                <option value="Cassé" ${x.item.status === 'Cassé' ? 'selected' : ''}>Cassé</option>
+                <option value="A changer" ${x.item.status === 'A changer' ? 'selected' : ''}>À changer</option>
+                <option value="OK" ${x.item.status === 'OK' ? 'selected' : ''}>Résolu / OK</option>
+              </select>
+            </td>
+            <td class="p-4"><button onclick="deleteItem(${x.idx})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash"></i></button></td>
+          </tr>
+        `).join('');
+        return;
+      }
+
+      const list = store[currentTab] || [];
+      header.innerHTML = `<tr><th class="p-4">N°</th><th class="p-4">Description / Observations</th><th class="p-4">État</th><th class="p-4">Action</th></tr>`;
+      
+      const filteredList = list.map((item, idx) => ({ item, idx }))
+        .filter(x => String(x.item.id).includes(q) || (x.item.obs || '').toLowerCase().includes(q));
+
+      if (filteredList.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Aucun équipement enregistré. Cliquez sur "Ajouter Matériel".</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filteredList.map(x => `
+        <tr class="hover:bg-slate-700/30">
+          <td class="p-4 font-bold text-cyan-400">#${x.item.id}</td>
+          <td class="p-4">
+            <input type="text" value="${x.item.obs || ''}" placeholder="Ecrire une observation..." onchange="updateObs(${x.idx}, this.value)" class="bg-transparent w-full focus:bg-slate-900 p-1 rounded border border-transparent focus:border-cyan-500 outline-none text-slate-200">
+          </td>
+          <td class="p-4">
+            <select onchange="updateEtat(${x.idx}, this.value)" class="text-xs border rounded p-1.5 font-semibold outline-none cursor-pointer ${getEtatClass(x.item.etat)}">
+              <option value="OK" ${x.item.etat === 'OK' ? 'selected' : ''}>OK</option>
+              <option value="A changer" ${x.item.etat === 'A changer' ? 'selected' : ''}>À changer</option>
+              <option value="Cassé" ${x.item.etat === 'Cassé' ? 'selected' : ''}>Cassé</option>
+            </select>
+          </td>
+          <td class="p-4"><button onclick="deleteItem(${x.idx})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
