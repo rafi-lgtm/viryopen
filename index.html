@@ -1,309 +1,1077 @@
-﻿<!DOCTYPE html>
-<html lang="fr">
+<!doctype html>
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenSkiff Viry - Gestion Flotte</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f6">
+  <meta name="description" content="Inventaire du matériel des Open Skiff du club.">
+  <title>Flotte Open Skiff — Club de Viry</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173b3b;
+      --muted: #71817c;
+      --line: #e4eae5;
+      --paper: #fff;
+      --canvas: #f6f8f6;
+      --green: #176b58;
+      --green-dark: #105544;
+      --mint: #e9f4ed;
+      --amber: #996015;
+      --amber-bg: #fff4dc;
+      --red: #a53d39;
+      --red-bg: #fff0ed;
+      --button-green: #176b58;
+      --button-green-hover: #105544;
+      --shadow: 0 12px 32px rgba(27, 58, 46, .06);
+    }
 
-  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-10 shadow-lg">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-      <div class="flex items-center gap-3">
-        <i class="fa-solid fa-sail-boat text-cyan-400 text-3xl"></i>
-        <div>
-          <h1 class="text-xl font-bold tracking-wide">OpenSkiff Viry - Gestion Flotte</h1>
-          <p class="text-xs text-slate-400">Modifier l'état et les notes directement dans le tableau</p>
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #e4eee9;
+      --muted: #a4b5ad;
+      --line: #334940;
+      --paper: #17241f;
+      --canvas: #101915;
+      --green: #8bd1b0;
+      --green-dark: #a2dfc2;
+      --mint: #243d32;
+      --amber: #f0c16d;
+      --amber-bg: #3b301c;
+      --red: #ff9a91;
+      --red-bg: #402522;
+      --button-green: #286f54;
+      --button-green-hover: #318263;
+      --shadow: 0 12px 32px rgba(0, 0, 0, .2);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner, main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .topbar-inner {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .header-left, .header-actions { display: flex; align-items: center; }
+    .header-left { min-width: 0; gap: 18px; }
+    .header-actions { gap: 8px; }
+    .menu-wrap { position: relative; }
+    .menu-toggle { min-width: 104px; }
+    .menu-panel {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 9px);
+      right: 0;
+      width: 215px;
+      padding: 6px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(27, 58, 46, .16);
+    }
+    .menu-panel[hidden] { display: none; }
+    #stock-menu-panel { left: 0; right: auto; width: 225px; }
+    .menu-item {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      font-size: 13px;
+    }
+    .menu-item:hover, .menu-item:focus-visible { background: var(--mint); outline: none; }
+    .menu-item[aria-current="page"] { background: var(--mint); color: var(--green-dark); font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { flex: 0 0 44px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--mint);
+      color: var(--green);
+      font-size: 23px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 19px; line-height: 1.25; letter-spacing: -.025em; }
+    .brand p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    main { padding: 32px 0 56px; }
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 23px;
+    }
+    .eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .intro h2 { font-size: clamp(24px, 4vw, 32px); letter-spacing: -.04em; }
+    .intro p { color: var(--muted); margin-top: 6px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--button-green); color: #fff; }
+    .button-primary:hover { background: var(--button-green-hover); }
+    .button-secondary { background: var(--paper); color: var(--ink); border-color: var(--line); }
+    .button-secondary:hover { border-color: #b8cbc0; }
+    .button-danger { background: var(--red-bg); color: var(--red); }
+    .button-small { padding: 7px 10px; font-size: 12px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 23px;
+    }
+    .stat {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 17px 19px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .stat-value { display: block; font-size: 27px; font-weight: 750; line-height: 1.2; margin-top: 7px; }
+    .stat-icon { color: var(--green); }
+    .stat-warning .stat-icon, .stat-warning .stat-value { color: var(--amber); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .toolbar h3 { font-size: 15px; }
+    .toolbar-actions { display: flex; align-items: center; gap: 9px; }
+    .search {
+      width: min(290px, 38vw);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      padding: 9px 12px;
+      outline: none;
+    }
+    .search:focus, .field:focus, .equipment-note:focus { border-color: #75a997; box-shadow: 0 0 0 3px rgba(23, 107, 88, .1); }
+    .boat-list { display: grid; gap: 15px; }
+    .boat-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .boat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 16px 19px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(110deg, var(--paper) 60%, var(--canvas));
+    }
+    .boat-title { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .boat-number {
+      display: grid;
+      place-items: center;
+      flex: 0 0 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--mint);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .boat-name { font-size: 16px; font-weight: 750; overflow-wrap: anywhere; }
+    .boat-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .boat-actions { display: flex; gap: 7px; flex-shrink: 0; }
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 11px;
+      padding: 15px;
+    }
+    .equipment {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px;
+      background: var(--paper);
+    }
+    .equipment-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 10px; }
+    .equipment-name { font-size: 12px; font-weight: 750; }
+    .equipment-icon { color: #71978a; margin-right: 5px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #48a47b; flex: 0 0 auto; }
+    .status-dot.watch { background: #d39330; }
+    .status-dot.repair, .status-dot.out { background: #d3635d; }
+    .field, .equipment-note {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--canvas);
+      color: var(--ink);
+      outline: none;
+    }
+    .field { padding: 7px 8px; font-size: 12px; }
+    .equipment .field + .field, .equipment-note { margin-top: 7px; }
+    .equipment-note { resize: vertical; min-height: 36px; max-height: 90px; padding: 7px 8px; font-size: 11px; }
+    .empty-state {
+      background: var(--paper);
+      border: 1px dashed var(--line);
+      border-radius: 15px;
+      padding: 46px 22px;
+      text-align: center;
+    }
+    .empty-icon { font-size: 34px; margin-bottom: 9px; }
+    .empty-state h3 { font-size: 16px; }
+    .empty-state p { color: var(--muted); margin: 6px auto 17px; max-width: 440px; }
+    .no-results { color: var(--muted); text-align: center; padding: 30px 12px; }
+    .notice { color: var(--muted); font-size: 11px; margin-top: 14px; }
+    .storage-error { color: var(--red); background: var(--red-bg); border: 1px solid #f2d4d0; border-radius: 9px; font-size: 12px; padding: 10px 12px; margin-bottom: 12px; }
+    .import-status { color: var(--green-dark); background: var(--mint); border-radius: 9px; font-size: 12px; padding: 10px 12px; margin-bottom: 12px; }
+    .import-status.error { color: var(--red); background: var(--red-bg); }
+    dialog {
+      width: min(440px, calc(100% - 28px));
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(13, 34, 27, .25);
+    }
+    dialog::backdrop { background: rgba(15, 34, 29, .45); backdrop-filter: blur(2px); }
+    .modal-head { padding: 19px 21px 14px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { font-size: 18px; }
+    .modal-head p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .modal-body { display: grid; gap: 13px; padding: 18px 21px; }
+    .form-row { display: grid; gap: 5px; }
+    .form-row label { font-size: 12px; font-weight: 700; }
+    .form-row .field { padding: 10px; font-size: 14px; }
+    .modal-actions { display: flex; justify-content: end; gap: 8px; padding: 0 21px 20px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 760px) {
+      .equipment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar-inner, main { width: min(100% - 28px, 1120px); }
+      .topbar-inner { min-height: 72px; }
+      .header-left { gap: 11px; }
+      main { padding-top: 25px; }
+    }
+    @media (max-width: 520px) {
+      .intro { align-items: start; flex-direction: column; }
+      .stats { gap: 8px; }
+      .stat { padding: 12px; }
+      .stat-value { font-size: 23px; }
+      .stat-label { font-size: 10px; gap: 5px; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .toolbar-actions { width: 100%; }
+      .search { width: 100%; flex: 1; }
+      .boat-head { align-items: start; padding: 13px; }
+      .boat-actions { flex-direction: column; }
+      .equipment-grid { padding: 10px; gap: 8px; }
+      .equipment { padding: 9px; }
+      .brand p { max-width: 210px; }
+      .topbar-inner { flex-wrap: wrap; padding: 10px 0; }
+      .header-left { width: 100%; justify-content: space-between; }
+      .header-actions { margin-left: auto; }
+      .theme-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="header-left">
+        <div class="menu-wrap" id="stock-menu-wrap">
+          <button class="button button-secondary menu-toggle" type="button" id="stock-menu-toggle" data-action="toggle-stock-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="stock-menu-panel">
+            <span aria-hidden="true">☰</span> Stock
+          </button>
+          <div class="menu-panel" id="stock-menu-panel" role="menu" hidden>
+            <button class="menu-item" type="button" role="menuitem" data-action="stock-view" data-view="all">Tout le matériel</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="stock-view" data-view="safran">Stock des safrans</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="stock-view" data-view="derive">Stock des dérives</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="stock-view" data-view="boome">Stock des bômes</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="stock-view" data-view="mat">Stock des mâts</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="stock-view" data-view="voile">Stock des voiles</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="stock-view" data-view="coque">Stock des coques</button>
+          </div>
+        </div>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">⛵</div>
+          <div>
+            <h1>Flotte Open Skiff</h1>
+            <p>Club de Viry · Inventaire du matériel</p>
+          </div>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openModal('problemModal')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-          <i class="fa-solid fa-triangle-exclamation"></i> Signaler un Problème
+      <div class="header-actions">
+        <button class="button button-secondary" type="button" id="theme-toggle" data-action="toggle-theme" aria-label="Activer le mode sombre" title="Activer le mode sombre">
+          <span id="theme-icon" aria-hidden="true">☾</span><span class="theme-label" id="theme-label">Mode sombre</span>
         </button>
-        <button onclick="openModal('addModal')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-          <i class="fa-solid fa-plus"></i> Ajouter Matériel
-        </button>
+        <div class="menu-wrap" id="menu-wrap">
+          <button class="button button-primary menu-toggle" type="button" id="menu-toggle" data-action="toggle-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="app-menu">
+            <span aria-hidden="true">⋯</span> Actions
+          </button>
+          <div class="menu-panel" id="app-menu" role="menu" hidden>
+            <button class="menu-item" type="button" role="menuitem" data-action="add-boat">＋ Ajouter un bateau</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="import-excel">↑ Importer Excel</button>
+            <button class="menu-item" type="button" role="menuitem" data-action="export-excel">↓ Exporter Excel</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
-
-    <div class="flex flex-col sm:flex-row justify-between gap-4">
-      <div class="flex flex-wrap border-b border-slate-700 gap-2">
-        <button onclick="switchTab('coques')" id="tab-coques" class="tab-btn px-4 py-2 border-b-2 border-cyan-400 font-medium text-cyan-400">Coques</button>
-        <button onclick="switchTab('derives')" id="tab-derives" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-slate-400">Dérives</button>
-        <button onclick="switchTab('safrans')" id="tab-safrans" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-slate-400">Safrans</button>
-        <button onclick="switchTab('baumes')" id="tab-baumes" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-slate-400">Baumes</button>
-        <button onclick="switchTab('incidents')" id="tab-incidents" class="tab-btn px-4 py-2 border-b-2 border-transparent font-medium text-rose-400 flex items-center gap-1">
-          <i class="fa-solid fa-circle-exclamation"></i> Problèmes
-        </button>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Gestion du matériel</p>
+        <h2>La flotte, en un coup d’œil.</h2>
+        <p>Suivez l’état et la disponibilité de chaque équipement.</p>
       </div>
-      <input type="text" id="searchInput" oninput="render()" placeholder="Rechercher..." class="bg-slate-800 text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:border-cyan-400">
-    </div>
+    </section>
 
-    <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-x-auto shadow-md">
-      <table class="w-full text-left text-sm text-slate-300">
-        <thead class="bg-slate-950/50 uppercase text-xs text-slate-400 border-b border-slate-700" id="tableHeader"></thead>
-        <tbody id="tableBody" class="divide-y divide-slate-700/50"></tbody>
-      </table>
-    </div>
+    <section class="stats" aria-label="Résumé de la flotte">
+      <article class="stat">
+        <span class="stat-label"><span class="stat-icon" aria-hidden="true">⛵</span> Bateaux suivis</span>
+        <strong class="stat-value" id="boat-count">0</strong>
+      </article>
+      <article class="stat stat-warning">
+        <span class="stat-label"><span class="stat-icon" aria-hidden="true">⚠</span> Équipements à vérifier</span>
+        <strong class="stat-value" id="attention-count">0</strong>
+      </article>
+      <article class="stat">
+        <span class="stat-label"><span class="stat-icon" aria-hidden="true">✓</span> Équipements disponibles</span>
+        <strong class="stat-value" id="available-count">0</strong>
+      </article>
+    </section>
+
+    <section aria-labelledby="fleet-heading">
+      <div class="toolbar">
+        <h3 id="fleet-heading">Inventaire des bateaux</h3>
+        <div class="toolbar-actions">
+          <label class="sr-only" for="search">Rechercher un bateau ou du matériel</label>
+          <input class="search" id="search" type="search" placeholder="Rechercher un bateau, une pièce…">
+          <button class="button button-secondary" type="button" data-action="add-boat">＋ Ajouter</button>
+        </div>
+      </div>
+      <p class="storage-error" id="storage-error" role="alert" hidden></p>
+      <p class="import-status" id="import-status" role="status" hidden></p>
+      <div class="boat-list" id="boat-list" aria-live="polite"></div>
+      <p class="notice">Les modifications sont enregistrées automatiquement dans ce navigateur.</p>
+    </section>
   </main>
 
-  <div id="problemModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-md space-y-4">
-      <h2 class="text-lg font-bold text-rose-400 flex items-center gap-2">
-        <i class="fa-solid fa-triangle-exclamation"></i> Signaler une avarie
-      </h2>
-      <form onsubmit="handleProblemSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Catégorie</label>
-          <select id="probCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
-            <option value="coques">Coque / Bateau</option>
-            <option value="derives">Dérive</option>
-            <option value="safrans">Safran</option>
-            <option value="baumes">Baume</option>
-          </select>
+  <dialog id="boat-dialog" aria-labelledby="dialog-title">
+    <form id="boat-form">
+      <div class="modal-head">
+        <h2 id="dialog-title">Ajouter un bateau</h2>
+        <p>Chaque bateau est créé avec ses sept équipements à suivre.</p>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="boat-name">Nom du bateau</label>
+          <input class="field" id="boat-name" name="name" maxlength="60" placeholder="Ex. Open Skiff 1" required>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">N° du matériel / bateau</label>
-          <input type="number" id="probNum" required placeholder="Ex: 3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+        <div class="form-row">
+          <label for="sail-number">Numéro de voile</label>
+          <input class="field" id="sail-number" name="sailNumber" maxlength="30" placeholder="Ex. FRA 12345">
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Description du problème</label>
-          <textarea id="probDesc" required rows="3" placeholder="Trou, bout cassé..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100"></textarea>
+        <div class="form-row">
+          <label for="boat-notes">Observations</label>
+          <textarea class="field" id="boat-notes" name="notes" rows="2" maxlength="300" placeholder="Informations utiles sur le bateau"></textarea>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Photo (optionnel)</label>
-          <input type="file" id="probPhoto" accept="image/*" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-slate-700 file:text-slate-200">
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('problemModal')" class="px-4 py-2 text-sm bg-slate-700 rounded-lg">Annuler</button>
-          <button type="submit" class="px-4 py-2 text-sm bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold">Signaler</button>
-        </div>
-      </form>
-    </div>
-  </div>
+      </div>
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" data-action="close-dialog">Annuler</button>
+        <button class="button button-primary" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
 
-  <div id="addModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-md space-y-4">
-      <h2 class="text-lg font-bold text-emerald-400">Ajouter un équipement</h2>
-      <form onsubmit="handleAddSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Catégorie</label>
-          <select id="addCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
-            <option value="coques">Coque</option>
-            <option value="derives">Dérive</option>
-            <option value="safrans">Safran</option>
-            <option value="baumes">Baume</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Numéro</label>
-          <input type="number" id="addNum" required placeholder="Ex: 8" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Description / Observations</label>
-          <input type="text" id="addObs" placeholder="Ex: Rayures, état correct..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">État initial</label>
-          <select id="addEtat" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
-            <option value="OK">OK</option>
-            <option value="A changer">À changer</option>
-            <option value="Cassé">Cassé</option>
-          </select>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('addModal')" class="px-4 py-2 text-sm bg-slate-700 rounded-lg">Annuler</button>
-          <button type="submit" class="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg font-bold">Enregistrer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
+  <input class="sr-only" id="excel-input" type="file" accept=".xlsx,.xls,.csv">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
-    // Initialisation des données
-    const defaultData = { coques: [], derives: [], safrans: [], baumes: [], incidents: [] };
-    let store = JSON.parse(localStorage.getItem('openskiff_db_v4')) || defaultData;
-    let currentTab = 'coques';
+    "use strict";
 
-    function saveStore() {
-      localStorage.setItem('openskiff_db_v4', JSON.stringify(store));
+    const STORAGE_KEY = "viryopen-inventory-v1";
+    const LEGACY_KEY = "openskiff_db_v4";
+    const categories = [
+      { id: "safran", label: "Safran", icon: "◈" },
+      { id: "derive", label: "Dérive", icon: "◢" },
+      { id: "boome", label: "Bôme", icon: "↗" },
+      { id: "coque", label: "Coque", icon: "⌒" },
+      { id: "voile", label: "Voile", icon: "△" },
+      { id: "hautMat", label: "Haut de mât", icon: "↑" },
+      { id: "basMat", label: "Bas de mât", icon: "↓" }
+    ];
+    const conditions = ["Bon état", "À surveiller", "À réparer", "Hors service"];
+    const availabilities = ["Disponible", "Indisponible", "En réparation"];
+    const stockViewNames = {
+      all: "Inventaire des bateaux",
+      safran: "Stock des safrans",
+      derive: "Stock des dérives",
+      boome: "Stock des bômes",
+      mat: "Stock des mâts",
+      voile: "Stock des voiles",
+      coque: "Stock des coques"
+    };
+    const emptyEquipment = () => ({ condition: "Bon état", availability: "Disponible", notes: "" });
+    let storageError = "";
+    let currentView = "all";
+
+    function createId() {
+      return window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     }
 
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.remove('border-cyan-400', 'text-cyan-400');
-        b.classList.add('border-transparent', 'text-slate-400');
+    function cleanText(value, maxLength) {
+      return typeof value === "string" ? value.slice(0, maxLength) : "";
+    }
+
+    function normalizeHeader(value) {
+      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("fr").replace(/[^a-z0-9]/g, "");
+    }
+
+    function readCell(row, names) {
+      const columns = new Map(Object.keys(row).map((key) => [normalizeHeader(key), row[key]]));
+      for (const name of names) {
+        const value = columns.get(normalizeHeader(name));
+        if (value !== undefined && value !== null && String(value).trim() !== "") return String(value).trim();
+      }
+      return "";
+    }
+
+    function parseCategory(value) {
+      const key = normalizeHeader(value);
+      const aliases = {
+        baume: "boome",
+        bome: "boome",
+        hautmat: "hautMat",
+        hautdemat: "hautMat",
+        basmat: "basMat",
+        basdemat: "basMat"
+      };
+      return categories.find(({ id, label }) => id === aliases[key] || id === key || normalizeHeader(label) === key)?.id || null;
+    }
+
+    function parseCondition(value) {
+      const key = normalizeHeader(value);
+      if (["bonetat", "bon", "ok", "correct", "fonctionnel"].includes(key)) return "Bon état";
+      if (["asurveiller", "surveiller"].includes(key)) return "À surveiller";
+      if (["areparer", "reparer", "achanger", "changer", "aentretenir"].includes(key)) return "À réparer";
+      if (["casse", "horsservice"].includes(key)) return "Hors service";
+      return null;
+    }
+
+    function parseAvailability(value) {
+      const key = normalizeHeader(value);
+      if (["disponible", "oui", "yes"].includes(key)) return "Disponible";
+      if (["indisponible", "non", "no"].includes(key)) return "Indisponible";
+      if (["enreparation", "reparation", "maintenance"].includes(key)) return "En réparation";
+      return null;
+    }
+
+    function parseWorkbook(workbook) {
+      const boatRows = [];
+      const equipmentRows = [];
+      let skippedRows = 0;
+      const boatSheetNames = ["bateau", "bateaux"];
+      const equipmentSheetNames = ["materiel", "equipement", "equipements"];
+      const sheets = workbook.SheetNames.map((name) => ({
+        key: normalizeHeader(name),
+        rows: XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: "", raw: false })
+      }));
+      if (!sheets.length) throw new Error("Le classeur ne contient aucune feuille.");
+
+      sheets.forEach(({ key, rows }) => {
+        const destination = equipmentSheetNames.includes(key) ? equipmentRows
+          : boatSheetNames.includes(key) ? boatRows : null;
+        rows.forEach((row) => {
+          const record = {
+            name: readCell(row, ["Nom du bateau", "Nom bateau", "Bateau", "Nom", "Open Skiff"]),
+            sailNumber: readCell(row, ["Numéro de voile", "Numéro voile", "Voile", "Sail number"]),
+            notes: readCell(row, ["Observations", "Notes", "Remarques"]),
+            category: parseCategory(readCell(row, ["Équipement", "Matériel", "Catégorie", "Pièce"])),
+            condition: readCell(row, ["État", "Condition"]),
+            availability: readCell(row, ["Disponibilité", "Disponible", "Availability"]),
+            equipmentNotes: readCell(row, ["Observations équipement", "Notes matériel", "Commentaire équipement", "Observations", "Notes", "Remarques"])
+          };
+          if (destination) {
+            if (destination === equipmentRows) {
+              if (record.category) equipmentRows.push(record);
+              else skippedRows += 1;
+            } else if (record.name || record.sailNumber) {
+              boatRows.push(record);
+              if (record.category) equipmentRows.push(record);
+            } else {
+              skippedRows += 1;
+            }
+          } else if (record.category) {
+            equipmentRows.push(record);
+          } else if (record.name || record.sailNumber) {
+            boatRows.push(record);
+          } else if (Object.keys(row).some((key) => String(row[key] || "").trim())) {
+            skippedRows += 1;
+          }
+        });
       });
-      const activeBtn = document.getElementById(`tab-${tab}`);
-      if(activeBtn) {
-        activeBtn.classList.add('border-cyan-400', 'text-cyan-400');
-        activeBtn.classList.remove('border-transparent', 'text-slate-400');
+
+      const validBoats = boatRows.filter((row) => row.name || row.sailNumber);
+      const validEquipment = equipmentRows.filter((row) => row.category);
+      if (!validBoats.length && !validEquipment.length) {
+        throw new Error("Aucune ligne reconnue. Utilisez les feuilles « Bateaux » et « Materiel » de l’export.");
       }
-      render();
+      return { boats: validBoats, equipment: validEquipment, skippedRows };
     }
 
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    function updateObs(index, value) {
-      if (currentTab === 'incidents') {
-        store.incidents[index].desc = value;
-      } else {
-        store[currentTab][index].obs = value;
-      }
-      saveStore();
-    }
-
-    function updateEtat(index, value) {
-      if (currentTab === 'incidents') {
-        store.incidents[index].status = value;
-      } else {
-        store[currentTab][index].etat = value;
-      }
-      saveStore();
-      render();
-    }
-
-    function deleteItem(index) {
-      if (currentTab === 'incidents') {
-        store.incidents.splice(index, 1);
-      } else {
-        store[currentTab].splice(index, 1);
-      }
-      saveStore();
-      render();
-    }
-
-    function handleProblemSubmit(e) {
-      e.preventDefault();
-      const fileInput = document.getElementById('probPhoto');
-      const file = fileInput.files[0];
-
-      const newIncident = {
-        id: Date.now(),
-        category: document.getElementById('probCategory').value,
-        num: document.getElementById('probNum').value,
-        desc: document.getElementById('probDesc').value,
-        date: new Date().toLocaleDateString('fr-FR'),
-        status: 'Cassé',
-        photo: null
-      };
-
-      const finishSubmit = () => {
-        store.incidents.push(newIncident);
-        saveStore();
-        closeModal('problemModal');
-        e.target.reset();
-        switchTab('incidents');
-      };
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          newIncident.photo = evt.target.result;
-          finishSubmit();
+    function normalizeBoat(boat) {
+      const equipment = {};
+      categories.forEach(({ id }) => {
+        const source = boat && boat.equipment && boat.equipment[id];
+        equipment[id] = {
+          condition: conditions.includes(source && source.condition) ? source.condition : "Bon état",
+          availability: availabilities.includes(source && source.availability) ? source.availability : "Disponible",
+          notes: cleanText(source && source.notes, 300)
         };
-        reader.readAsDataURL(file);
-      } else {
-        finishSubmit();
+      });
+      return {
+        id: cleanText(boat && boat.id, 100) || createId(),
+        name: cleanText(boat && boat.name, 60) || "Open Skiff",
+        sailNumber: cleanText(boat && boat.sailNumber, 30),
+        notes: cleanText(boat && boat.notes, 300),
+        equipment
+      };
+    }
+
+    function migrateLegacyData() {
+      try {
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+        if (!legacy || !Array.isArray(legacy.coques)) return [];
+        const legacyCategories = {
+          safrans: "safran",
+          derives: "derive",
+          baumes: "boome"
+        };
+        const boats = new Map();
+        legacy.coques.forEach((hull) => {
+          const number = String(hull && hull.id || "");
+          const boat = normalizeBoat({
+            id: `legacy-${number}`,
+            name: `Open Skiff ${number}`,
+            sailNumber: number,
+            equipment: { coque: {
+              condition: hull.etat === "Cassé" ? "Hors service" : hull.etat === "A changer" ? "À réparer" : "Bon état",
+              availability: hull.etat === "Cassé" ? "Indisponible" : "Disponible",
+              notes: cleanText(hull.obs, 300)
+            } }
+          });
+          boats.set(number, boat);
+        });
+        Object.keys(legacyCategories).forEach((legacyKey) => {
+          (Array.isArray(legacy[legacyKey]) ? legacy[legacyKey] : []).forEach((part) => {
+            const number = String(part && part.id || "");
+            if (!boats.has(number)) {
+              boats.set(number, normalizeBoat({ id: `legacy-${number}`, name: `Open Skiff ${number}`, sailNumber: number }));
+            }
+            const equipment = boats.get(number).equipment[legacyCategories[legacyKey]];
+            equipment.condition = part.etat === "Cassé" ? "Hors service" : part.etat === "A changer" ? "À réparer" : "Bon état";
+            equipment.availability = part.etat === "Cassé" ? "Indisponible" : "Disponible";
+            equipment.notes = cleanText(part.obs, 300);
+          });
+        });
+        return Array.from(boats.values());
+      } catch (error) {
+        console.error("Impossible de lire l'ancien inventaire.", error);
+        return [];
       }
     }
 
-    function handleAddSubmit(e) {
-      e.preventDefault();
-      const cat = document.getElementById('addCategory').value;
-      const num = parseInt(document.getElementById('addNum').value);
-      const obs = document.getElementById('addObs').value;
-      const etat = document.getElementById('addEtat').value;
-
-      if (!store[cat]) store[cat] = [];
-      store[cat].push({ id: num, obs: obs, etat: etat });
-      saveStore();
-      closeModal('addModal');
-      e.target.reset();
-      switchTab(cat);
+    function loadBoats() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null) {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) throw new Error("Le format de l'inventaire est invalide.");
+          return parsed.map(normalizeBoat);
+        }
+        const migrated = migrateLegacyData();
+        if (migrated.length) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          } catch (error) {
+            console.error("Impossible d'enregistrer l'inventaire migré.", error);
+            storageError = "L'ancien inventaire est affiché, mais sa migration n'a pas pu être enregistrée dans ce navigateur.";
+          }
+        }
+        return migrated;
+      } catch (error) {
+        console.error("Impossible de charger l'inventaire.", error);
+        storageError = "L'inventaire n'a pas pu être chargé. Vérifiez les données enregistrées dans ce navigateur.";
+        return [];
+      }
     }
 
-    function getEtatClass(etat) {
-      if (etat === 'OK') return 'bg-emerald-950 text-emerald-400 border-emerald-600';
-      if (etat === 'A changer') return 'bg-amber-950 text-amber-400 border-amber-600';
-      if (etat === 'Cassé') return 'bg-rose-950 text-rose-400 border-rose-600';
-      return 'bg-slate-900 text-slate-300 border-slate-700';
+    let boats = loadBoats();
+    let editingBoatId = null;
+
+    function saveBoats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(boats));
+        storageError = "";
+        updateStorageNotice();
+        return true;
+      } catch (error) {
+        console.error("Impossible d'enregistrer l'inventaire.", error);
+        storageError = "L'enregistrement a échoué. Vérifiez l'espace disponible et les autorisations de stockage du navigateur.";
+        updateStorageNotice();
+        return false;
+      }
+    }
+
+    function updateStorageNotice() {
+      const notice = document.getElementById("storage-error");
+      notice.textContent = storageError;
+      notice.hidden = !storageError;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function conditionClass(condition, availability) {
+      if (availability === "Indisponible" || condition === "Hors service" || condition === "À réparer") return "out";
+      if (availability === "En réparation") return "repair";
+      if (condition === "À surveiller") return "watch";
+      return "";
+    }
+
+    function equipmentMarkup(boat, category) {
+      const item = boat.equipment[category.id];
+      const boatId = escapeHtml(boat.id);
+      const categoryId = escapeHtml(category.id);
+      const dotClass = conditionClass(item.condition, item.availability);
+      return `<article class="equipment">
+        <div class="equipment-top">
+          <span class="equipment-name"><span class="equipment-icon" aria-hidden="true">${category.icon}</span>${category.label}</span>
+          <span class="status-dot ${dotClass}" title="${escapeHtml(item.condition)}" aria-label="${escapeHtml(item.condition)}"></span>
+        </div>
+        <label class="sr-only" for="condition-${boatId}-${categoryId}">État — ${category.label}</label>
+        <select class="field" id="condition-${boatId}-${categoryId}" data-equipment-field="condition" data-boat-id="${boatId}" data-category="${categoryId}">
+          ${conditions.map((condition) => `<option${item.condition === condition ? " selected" : ""}>${condition}</option>`).join("")}
+        </select>
+        <label class="sr-only" for="availability-${boatId}-${categoryId}">Disponibilité — ${category.label}</label>
+        <select class="field" id="availability-${boatId}-${categoryId}" data-equipment-field="availability" data-boat-id="${boatId}" data-category="${categoryId}">
+          ${availabilities.map((availability) => `<option${item.availability === availability ? " selected" : ""}>${availability}</option>`).join("")}
+        </select>
+        <label class="sr-only" for="notes-${boatId}-${categoryId}">Observation — ${category.label}</label>
+        <textarea class="equipment-note" id="notes-${boatId}-${categoryId}" maxlength="300" rows="1" placeholder="Observation…" data-equipment-field="notes" data-boat-id="${boatId}" data-category="${categoryId}">${escapeHtml(item.notes)}</textarea>
+      </article>`;
     }
 
     function render() {
-      const header = document.getElementById('tableHeader');
-      const body = document.getElementById('tableBody');
-      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const query = document.getElementById("search").value.trim().toLocaleLowerCase("fr");
+      const list = document.getElementById("boat-list");
+      const visibleCategories = currentView === "mat"
+        ? categories.filter(({ id }) => id === "hautMat" || id === "basMat")
+        : currentView === "all" ? categories : categories.filter(({ id }) => id === currentView);
+      const totalEquipment = boats.length * categories.length;
+      const attention = boats.reduce((count, boat) => count + categories.filter(({ id }) =>
+        boat.equipment[id].condition !== "Bon état" || boat.equipment[id].availability !== "Disponible"
+      ).length, 0);
+      const available = boats.reduce((count, boat) => count + categories.filter(({ id }) =>
+        boat.equipment[id].availability === "Disponible"
+      ).length, 0);
+      updateStorageNotice();
+      document.getElementById("boat-count").textContent = String(boats.length);
+      document.getElementById("attention-count").textContent = String(attention);
+      document.getElementById("available-count").textContent = `${available}/${totalEquipment}`;
+      document.getElementById("fleet-heading").textContent = stockViewNames[currentView];
+      document.querySelectorAll('[data-action="stock-view"]').forEach((button) => {
+        button.setAttribute("aria-current", button.dataset.view === currentView ? "page" : "false");
+      });
 
-      if (currentTab === 'incidents') {
-        header.innerHTML = `<tr><th class="p-4">Date</th><th class="p-4">Matériel</th><th class="p-4">N°</th><th class="p-4">Problème</th><th class="p-4">Photo</th><th class="p-4">État</th><th class="p-4">Action</th></tr>`;
-        
-        const filteredIncidents = (store.incidents || []).map((item, idx) => ({ item, idx }))
-          .filter(x => String(x.item.num).includes(q) || (x.item.desc || '').toLowerCase().includes(q));
+      const filtered = boats.filter((boat) => {
+        const text = [
+          boat.name, boat.sailNumber, boat.notes,
+          ...visibleCategories.flatMap(({ id, label }) => [label, boat.equipment[id].condition, boat.equipment[id].availability, boat.equipment[id].notes])
+        ].join(" ").toLocaleLowerCase("fr");
+        return text.includes(query);
+      });
 
-        if (filteredIncidents.length === 0) {
-          body.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">Aucun problème signalé.</td></tr>`;
-          return;
-        }
-
-        body.innerHTML = filteredIncidents.map(x => `
-          <tr class="hover:bg-slate-700/30">
-            <td class="p-4 text-xs text-slate-400">${x.item.date}</td>
-            <td class="p-4 capitalize">${x.item.category}</td>
-            <td class="p-4 font-bold text-cyan-400">#${x.item.num}</td>
-            <td class="p-4">
-              <input type="text" value="${x.item.desc || ''}" onchange="updateObs(${x.idx}, this.value)" class="bg-transparent w-full focus:bg-slate-900 p-1 rounded border border-transparent focus:border-cyan-500 outline-none">
-            </td>
-            <td class="p-4">${x.item.photo ? `<a href="${x.item.photo}" target="_blank"><img src="${x.item.photo}" class="w-10 h-10 object-cover rounded-lg"></a>` : '-'}</td>
-            <td class="p-4">
-              <select onchange="updateEtat(${x.idx}, this.value)" class="text-xs border rounded p-1.5 font-semibold outline-none cursor-pointer ${getEtatClass(x.item.status)}">
-                <option value="Cassé" ${x.item.status === 'Cassé' ? 'selected' : ''}>Cassé</option>
-                <option value="A changer" ${x.item.status === 'A changer' ? 'selected' : ''}>À changer</option>
-                <option value="OK" ${x.item.status === 'OK' ? 'selected' : ''}>Résolu / OK</option>
-              </select>
-            </td>
-            <td class="p-4"><button onclick="deleteItem(${x.idx})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash"></i></button></td>
-          </tr>
-        `).join('');
+      if (!boats.length) {
+        list.innerHTML = `<div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">⛵</div>
+          <h3>Votre flotte commence ici</h3>
+          <p>Ajoutez votre premier Open Skiff pour suivre son safran, sa dérive, sa bôme, sa coque, sa voile et ses éléments de mât.</p>
+          <button class="button button-primary" type="button" data-action="add-boat">＋ Ajouter un bateau</button>
+        </div>`;
         return;
       }
-
-      const list = store[currentTab] || [];
-      header.innerHTML = `<tr><th class="p-4">N°</th><th class="p-4">Description / Observations</th><th class="p-4">État</th><th class="p-4">Action</th></tr>`;
-      
-      const filteredList = list.map((item, idx) => ({ item, idx }))
-        .filter(x => String(x.item.id).includes(q) || (x.item.obs || '').toLowerCase().includes(q));
-
-      if (filteredList.length === 0) {
-        body.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Aucun équipement enregistré. Cliquez sur "Ajouter Matériel".</td></tr>`;
+      if (!filtered.length) {
+        list.innerHTML = `<p class="no-results">Aucun bateau ou équipement ne correspond à cette recherche.</p>`;
         return;
       }
-
-      body.innerHTML = filteredList.map(x => `
-        <tr class="hover:bg-slate-700/30">
-          <td class="p-4 font-bold text-cyan-400">#${x.item.id}</td>
-          <td class="p-4">
-            <input type="text" value="${x.item.obs || ''}" placeholder="Ecrire une observation..." onchange="updateObs(${x.idx}, this.value)" class="bg-transparent w-full focus:bg-slate-900 p-1 rounded border border-transparent focus:border-cyan-500 outline-none text-slate-200">
-          </td>
-          <td class="p-4">
-            <select onchange="updateEtat(${x.idx}, this.value)" class="text-xs border rounded p-1.5 font-semibold outline-none cursor-pointer ${getEtatClass(x.item.etat)}">
-              <option value="OK" ${x.item.etat === 'OK' ? 'selected' : ''}>OK</option>
-              <option value="A changer" ${x.item.etat === 'A changer' ? 'selected' : ''}>À changer</option>
-              <option value="Cassé" ${x.item.etat === 'Cassé' ? 'selected' : ''}>Cassé</option>
-            </select>
-          </td>
-          <td class="p-4"><button onclick="deleteItem(${x.idx})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash"></i></button></td>
-        </tr>
-      `).join('');
+      list.innerHTML = filtered.map((boat) => `<article class="boat-card">
+        <header class="boat-head">
+          <div class="boat-title">
+            <span class="boat-number" aria-hidden="true">⛵</span>
+            <div>
+              <h3 class="boat-name">${escapeHtml(boat.name)}</h3>
+              <p class="boat-meta">${boat.sailNumber ? `Voile ${escapeHtml(boat.sailNumber)}` : "Numéro de voile non renseigné"}${boat.notes ? ` · ${escapeHtml(boat.notes)}` : ""}</p>
+            </div>
+          </div>
+          <div class="boat-actions">
+            <button class="button button-secondary button-small" type="button" data-action="edit-boat" data-boat-id="${escapeHtml(boat.id)}">Modifier</button>
+            <button class="button button-danger button-small" type="button" data-action="delete-boat" data-boat-id="${escapeHtml(boat.id)}" aria-label="Supprimer ${escapeHtml(boat.name)}">Supprimer</button>
+          </div>
+        </header>
+        <div class="equipment-grid">${visibleCategories.map((category) => equipmentMarkup(boat, category)).join("")}</div>
+      </article>`).join("");
     }
 
+    function setImportStatus(message, isError) {
+      const status = document.getElementById("import-status");
+      status.textContent = message;
+      status.hidden = !message;
+      status.classList.toggle("error", Boolean(isError));
+    }
+
+    function setMenuOpen(menuId, toggleId, isOpen) {
+      document.getElementById(menuId).hidden = !isOpen;
+      document.getElementById(toggleId).setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function loadTheme() {
+      try {
+        return localStorage.getItem("viryopen-theme") === "dark" ? "dark" : "light";
+      } catch (error) {
+        console.error("Impossible de lire la préférence de thème.", error);
+        return "light";
+      }
+    }
+
+    function applyTheme(theme, persist) {
+      const selectedTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = selectedTheme;
+      document.querySelector('meta[name="theme-color"]').content = selectedTheme === "dark" ? "#101915" : "#f6f8f6";
+      const isDark = selectedTheme === "dark";
+      document.getElementById("theme-icon").textContent = isDark ? "☀" : "☾";
+      document.getElementById("theme-label").textContent = isDark ? "Mode clair" : "Mode sombre";
+      document.getElementById("theme-toggle").setAttribute("aria-label", `Activer le mode ${isDark ? "clair" : "sombre"}`);
+      document.getElementById("theme-toggle").title = `Activer le mode ${isDark ? "clair" : "sombre"}`;
+      if (persist) {
+        try {
+          localStorage.setItem("viryopen-theme", selectedTheme);
+        } catch (error) {
+          console.error("Impossible d'enregistrer la préférence de thème.", error);
+          setImportStatus("Le thème a changé, mais sa préférence n’a pas pu être enregistrée dans ce navigateur.", true);
+        }
+      }
+    }
+
+    function exportExcel() {
+      if (!window.XLSX) {
+        setImportStatus("L’outil Excel n’a pas pu être chargé. Vérifiez votre connexion Internet puis rechargez la page.", true);
+        return;
+      }
+      try {
+        const workbook = window.XLSX.utils.book_new();
+        const boatRows = boats.map((boat) => [boat.name, boat.sailNumber, boat.notes]);
+        const equipmentRows = boats.flatMap((boat) => categories.map(({ id, label }) => [
+          boat.name,
+          boat.sailNumber,
+          label,
+          boat.equipment[id].condition,
+          boat.equipment[id].availability,
+          boat.equipment[id].notes
+        ]));
+        const boatSheet = window.XLSX.utils.aoa_to_sheet([
+          ["Nom du bateau", "Numéro de voile", "Observations"],
+          ...boatRows
+        ]);
+        const equipmentSheet = window.XLSX.utils.aoa_to_sheet([
+          ["Nom du bateau", "Numéro de voile", "Équipement", "État", "Disponibilité", "Observations équipement"],
+          ...equipmentRows
+        ]);
+        window.XLSX.utils.book_append_sheet(workbook, boatSheet, "Bateaux");
+        window.XLSX.utils.book_append_sheet(workbook, equipmentSheet, "Materiel");
+        const date = new Date().toISOString().slice(0, 10);
+        window.XLSX.writeFile(workbook, `inventaire-open-skiff-${date}.xlsx`);
+        setImportStatus("Le fichier Excel a été exporté. Il contient les bateaux et leurs sept équipements.", false);
+      } catch (error) {
+        console.error("Impossible d'exporter l'inventaire Excel.", error);
+        setImportStatus("L’export Excel a échoué. Vérifiez que le téléchargement est autorisé dans votre navigateur.", true);
+      }
+    }
+
+    function mergeWorkbookData(imported) {
+      const nextBoats = boats.map((boat) => normalizeBoat(JSON.parse(JSON.stringify(boat))));
+      let addedBoats = 0;
+      let matchedBoats = 0;
+      let importedEquipment = 0;
+      let skippedRows = imported.skippedRows;
+
+      function findBoat(record) {
+        const number = normalizeHeader(record.sailNumber);
+        const name = normalizeHeader(record.name);
+        return (number && nextBoats.find((boat) => normalizeHeader(boat.sailNumber) === number))
+          || (name && nextBoats.find((boat) => normalizeHeader(boat.name) === name))
+          || null;
+      }
+
+      function getOrCreateBoat(record) {
+        if (!record.name && !record.sailNumber) return null;
+        let boat = findBoat(record);
+        if (boat) {
+          if (record.name) boat.name = cleanText(record.name, 60);
+          if (record.sailNumber) boat.sailNumber = cleanText(record.sailNumber, 30);
+          if (record.notes) boat.notes = cleanText(record.notes, 300);
+          return boat;
+        }
+        const equipment = {};
+        categories.forEach(({ id }) => { equipment[id] = emptyEquipment(); });
+        boat = normalizeBoat({
+          id: createId(),
+          name: record.name || `Open Skiff ${record.sailNumber}`,
+          sailNumber: record.sailNumber,
+          notes: record.notes,
+          equipment
+        });
+        nextBoats.push(boat);
+        addedBoats += 1;
+        return boat;
+      }
+
+      imported.boats.forEach((record) => {
+        const existing = findBoat(record);
+        if (existing) matchedBoats += 1;
+        else if (!record.name && !record.sailNumber) skippedRows += 1;
+        getOrCreateBoat(record);
+      });
+
+      imported.equipment.forEach((record) => {
+        const category = categories.find(({ id }) => id === record.category);
+        if (!category || (!record.name && !record.sailNumber)) {
+          skippedRows += 1;
+          return;
+        }
+        const boat = getOrCreateBoat(record);
+        if (!boat) {
+          skippedRows += 1;
+          return;
+        }
+        const item = boat.equipment[category.id];
+        let changed = false;
+        const condition = parseCondition(record.condition);
+        const availability = parseAvailability(record.availability);
+        if (condition && condition !== item.condition) {
+          item.condition = condition;
+          changed = true;
+        } else if (record.condition && !condition) {
+          skippedRows += 1;
+        }
+        if (availability && availability !== item.availability) {
+          item.availability = availability;
+          changed = true;
+        } else if (record.availability && !availability) {
+          skippedRows += 1;
+        }
+        if (record.equipmentNotes) {
+          item.notes = cleanText(record.equipmentNotes, 300);
+          changed = true;
+        }
+        if (changed) importedEquipment += 1;
+      });
+
+      return { boats: nextBoats, addedBoats, matchedBoats, importedEquipment, skippedRows };
+    }
+
+    async function importExcelFile(file) {
+      if (!window.XLSX) {
+        setImportStatus("L’outil Excel n’a pas pu être chargé. Vérifiez votre connexion Internet puis rechargez la page.", true);
+        return;
+      }
+      try {
+        const workbook = window.XLSX.read(await file.arrayBuffer(), { type: "array", raw: false });
+        const imported = parseWorkbook(workbook);
+        const counts = mergeWorkbookData(imported);
+        const lines = imported.boats.length + imported.equipment.length;
+        if (!window.confirm(`Importer ${lines} ligne(s) depuis « ${file.name} » ? Les bateaux correspondants seront fusionnés avec l’inventaire actuel.`)) {
+          setImportStatus("Import annulé. Votre inventaire n’a pas été modifié.", false);
+          return;
+        }
+        const previousBoats = boats;
+        boats = counts.boats;
+        if (!saveBoats()) {
+          boats = previousBoats;
+          render();
+          return;
+        }
+        render();
+        setImportStatus(
+          `Import terminé : ${counts.addedBoats} nouveau(x) bateau(x), ${counts.matchedBoats} bateau(x) fusionné(s), ${counts.importedEquipment} équipement(s) actualisé(s), ${counts.skippedRows} ligne(s) ignorée(s).`,
+          false
+        );
+      } catch (error) {
+        console.error("Impossible d'importer ce fichier Excel.", error);
+        setImportStatus(`Import impossible : ${error.message || "le fichier n’a pas pu être lu."}`, true);
+      }
+    }
+
+    function openBoatDialog(boat) {
+      editingBoatId = boat ? boat.id : null;
+      const form = document.getElementById("boat-form");
+      form.elements.name.value = boat ? boat.name : "";
+      form.elements.sailNumber.value = boat ? boat.sailNumber : "";
+      form.elements.notes.value = boat ? boat.notes : "";
+      document.getElementById("dialog-title").textContent = boat ? "Modifier le bateau" : "Ajouter un bateau";
+      document.getElementById("boat-dialog").showModal();
+      form.elements.name.focus();
+    }
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) {
+        if (!document.getElementById("menu-wrap").contains(event.target)) setMenuOpen("app-menu", "menu-toggle", false);
+        if (!document.getElementById("stock-menu-wrap").contains(event.target)) setMenuOpen("stock-menu-panel", "stock-menu-toggle", false);
+        return;
+      }
+      const { action, boatId, view } = button.dataset;
+      if (action === "toggle-menu") {
+        setMenuOpen("stock-menu-panel", "stock-menu-toggle", false);
+        setMenuOpen("app-menu", "menu-toggle", document.getElementById("app-menu").hidden);
+        return;
+      }
+      if (action === "toggle-stock-menu") {
+        setMenuOpen("app-menu", "menu-toggle", false);
+        setMenuOpen("stock-menu-panel", "stock-menu-toggle", document.getElementById("stock-menu-panel").hidden);
+        return;
+      }
+      if (action === "stock-view") {
+        currentView = Object.prototype.hasOwnProperty.call(stockViewNames, view) ? view : "all";
+        document.getElementById("search").value = "";
+        setMenuOpen("stock-menu-panel", "stock-menu-toggle", false);
+        render();
+        return;
+      }
+      if (action === "toggle-theme") {
+        setMenuOpen("app-menu", "menu-toggle", false);
+        setMenuOpen("stock-menu-panel", "stock-menu-toggle", false);
+        applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+        return;
+      }
+      setMenuOpen("app-menu", "menu-toggle", false);
+      setMenuOpen("stock-menu-panel", "stock-menu-toggle", false);
+      if (action === "add-boat") openBoatDialog(null);
+      if (action === "import-excel") document.getElementById("excel-input").click();
+      if (action === "export-excel") exportExcel();
+      if (action === "close-dialog") document.getElementById("boat-dialog").close();
+      if (action === "edit-boat") {
+        const boat = boats.find((item) => item.id === boatId);
+        if (boat) openBoatDialog(boat);
+      }
+      if (action === "delete-boat") {
+        const boat = boats.find((item) => item.id === boatId);
+        if (boat && window.confirm(`Supprimer « ${boat.name} » et tout son inventaire ?`)) {
+          boats = boats.filter((item) => item.id !== boatId);
+          saveBoats();
+          render();
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen("app-menu", "menu-toggle", false);
+        setMenuOpen("stock-menu-panel", "stock-menu-toggle", false);
+      }
+    });
+
+    document.getElementById("excel-input").addEventListener("change", async (event) => {
+      const file = event.currentTarget.files[0];
+      if (file) await importExcelFile(file);
+      event.currentTarget.value = "";
+    });
+
+    document.getElementById("boat-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = {
+        name: form.elements.name.value.trim(),
+        sailNumber: form.elements.sailNumber.value.trim(),
+        notes: form.elements.notes.value.trim()
+      };
+      if (!values.name) return;
+      if (editingBoatId) {
+        const boat = boats.find((item) => item.id === editingBoatId);
+        if (boat) Object.assign(boat, values);
+      } else {
+        const equipment = {};
+        categories.forEach(({ id }) => { equipment[id] = emptyEquipment(); });
+        boats.unshift(normalizeBoat({ id: createId(), ...values, equipment }));
+      }
+      saveBoats();
+      document.getElementById("boat-dialog").close();
+      render();
+    });
+
+    document.getElementById("boat-list").addEventListener("change", (event) => {
+      const field = event.target.closest("[data-equipment-field]");
+      if (!field) return;
+      const boat = boats.find((item) => item.id === field.dataset.boatId);
+      const equipment = boat && boat.equipment[field.dataset.category];
+      if (!equipment) return;
+      const property = field.dataset.equipmentField;
+      if (property === "condition" && conditions.includes(field.value)) equipment.condition = field.value;
+      if (property === "availability" && availabilities.includes(field.value)) equipment.availability = field.value;
+      if (property === "notes") equipment.notes = cleanText(field.value, 300);
+      saveBoats();
+      if (property !== "notes") render();
+    });
+
+    document.getElementById("search").addEventListener("input", render);
+    applyTheme(loadTheme(), false);
     render();
   </script>
 </body>
